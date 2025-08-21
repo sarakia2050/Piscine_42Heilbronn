@@ -1,0 +1,155 @@
+/* ************************************************************************** */
+/*                             /*                                                    +:+ +:+         +:+     */
+/*   By: fkia <fkia@student.42.fr>                  +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/08/09 23:06:28 by fkia              #+#    #+#             */
+/*   Updated: 2025/08/09 23:10:04 by fkia             ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include <unistd.h>
+#include <stdlib.h>
+
+#define N 4
+
+int top[N], bottom[N], leftv[N], rightv[N];
+int grid[N][N];
+
+// تابع برای چاپ یک عدد به صورت کاراکتر
+void ft_putchar(char c) {
+write(1, &c, 1);
+}
+
+// تابع برای چاپ یک عدد صحیح
+void ft_putnbr(int n) {
+if (n > 9)
+ft_putnbr(n / 10);
+ft_putchar(n % 10 + '0');
+}
+
+// تابع برای چاپ یک سطر از ماتریس
+void print_row(int row) {
+for (int i = 0; i < N; i++) {
+ft_putnbr(grid[row][i]);
+if (i < N - 1)
+ft_putchar(' ');
+}
+ft_putchar('\n');
+}
+
+// تابع برای چاپ ماتریس
+void print_grid(void) {
+for (int i = 0; i < N; i++)
+print_row(i);
+}
+
+// توابع برای محاسبه‌ی تعداد ساختمان‌های قابل‌دیدن از جهات مختلف
+int visible_row_left(int r) {
+int max = 0, count = 0;
+for (int c = 0; c < N; c++) {
+if (grid[r][c] > max) {
+max = grid[r][c];
+count++;
+}
+}
+return count;
+}
+
+int visible_row_right(int r) {
+int max = 0, count = 0;
+for (int c = N - 1; c >= 0; c--) {
+if (grid[r][c] > max) {
+max = grid[r][c];
+count++;
+}
+}
+return count;
+}
+
+int visible_col_top(int c) {
+int max = 0, count = 0;
+for (int r = 0; r < N; r++) {
+if (grid[r][c] > max) {
+max = grid[r][c];
+count++;
+}
+}
+return count;
+}
+
+int visible_col_bottom(int c) {
+int max = 0, count = 0;
+for (int r = N - 1; r >= 0; r--) {
+if (grid[r][c] > max) {
+max = grid[r][c];
+count++;
+}
+}
+return count;
+}
+
+// بررسی اینکه آیا مقدار در سطر و ستون تکراری نیست
+int can_place(int r, int c, int val) {
+for (int i = 0; i < N; i++) {
+if (grid[r][i] == val || grid[i][c] == val)
+return 0;
+}
+return 1;
+}
+
+// تابع بازگشتی برای حل پازل
+int solve(int pos) {
+if (pos == N * N) {
+for (int r = 0; r < N; r++) {
+if (visible_row_left(r) != leftv[r] || visible_row_right(r) != rightv[r])
+return 0;
+}
+for (int c = 0; c < N; c++) {
+if (visible_col_top(c) != top[c] || visible_col_bottom(c) != bottom[c])
+return 0;
+}
+print_grid();
+return 1;
+}
+
+int r = pos / N, c = pos % N;
+for (int val = 1; val <= N; val++) {
+if (can_place(r, c, val)) {
+grid[r][c] = val;
+if (solve(pos + 1))
+return 1;
+grid[r][c] = 0;
+}
+}
+return 0;
+}
+
+// تابع اصلی برای پردازش ورودی و فراخوانی حل‌کننده
+int main(int argc, char **argv) {
+if (argc != 2) {
+write(1, "Error\n", 6);
+return 0;
+}
+
+char *input = argv[1];
+int values[16];
+for (int i = 0; i < 16; i++) {
+if (input[i] < '1' || input[i] > '4') {
+write(1, "Error\n", 6);
+return 0;
+}
+values[i] = input[i] - '0';
+}
+
+for (int i = 0; i < N; i++) {
+top[i] = values[i];
+bottom[i] = values[i + N];
+leftv[i] = values[i + 2 * N];
+rightv[i] = values[i + 3 * N];
+}
+
+if (!solve(0))
+write(1, "Error\n", 6);
+
+return 0;
+}
